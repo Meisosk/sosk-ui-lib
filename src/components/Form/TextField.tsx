@@ -54,7 +54,12 @@ export const TextField = forwardRef<HTMLDivElement, TextFieldProps>(
             id={`${inputId}-label`}
             htmlFor={inputId}
             variant="body2"
-            sx={{ display: "block", mb: 0.5, fontWeight: 500 }}
+            sx={{
+              display: "block",
+              mb: 0.5,
+              fontWeight: 500,
+              ...(rest.error && { color: "error.main" }),
+            }}
           >
             {label}
             {rest.required && (

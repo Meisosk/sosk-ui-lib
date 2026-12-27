@@ -1,5 +1,5 @@
 import { ChangeEvent, useRef, useState } from "react";
-import { Box, Button, Stack } from "@mui/material";
+import { Box, InputAdornment, Stack } from "@mui/material";
 import AddPhotoAlternateOutlinedIcon from "@mui/icons-material/AddPhotoAlternateOutlined";
 import {
   PHOTO_TYPES,
@@ -11,11 +11,23 @@ import { ErrorList } from "../ErrorList";
 import { ThinX } from "../Icons";
 import { ImageShade } from "../ImageShade";
 import { OverlayIconButton } from "../OverlayIconButton";
+import { TextField } from "./TextField";
 
-type Attachment = PreparedPhoto & { url: string };
+export type PhotoAttachment = PreparedPhoto & { url: string };
 
-export function usePhotoAttachments(max: number, maxSizeMB?: number) {
-  const [attachments, setAttachments] = useState<Attachment[]>([]);
+type PhotoAttachmentsState = [
+  PhotoAttachment[],
+  (update: (prev: PhotoAttachment[]) => PhotoAttachment[]) => void,
+];
+
+// Pass `state` to keep the photos somewhere else, such as one list per item.
+export function usePhotoAttachments(
+  max: number,
+  maxSizeMB?: number,
+  state?: PhotoAttachmentsState
+) {
+  const ownState = useState<PhotoAttachment[]>([]);
+  const [attachments, setAttachments] = state ?? ownState;
   const [problems, setProblems] = useState<string[]>([]);
   const [adding, setAdding] = useState(false);
 
@@ -46,7 +58,7 @@ export function usePhotoAttachments(max: number, maxSizeMB?: number) {
 
   const clear = () => {
     attachments.forEach((photo) => URL.revokeObjectURL(photo.url));
-    setAttachments([]);
+    setAttachments(() => []);
   };
 
   return {
@@ -64,17 +76,32 @@ export function usePhotoAttachments(max: number, maxSizeMB?: number) {
 interface PhotoAttachmentsProps {
   photos: ReturnType<typeof usePhotoAttachments>;
   sending: boolean;
-  dropping: boolean;
+  dropping?: boolean;
+  label?: string;
+  size?: "small" | "medium";
+  required?: boolean;
+  error?: boolean;
 }
 
 export function PhotoAttachments(props: PhotoAttachmentsProps) {
-  const { photos, sending, dropping } = props;
+  const {
+    photos,
+    sending,
+    dropping,
+    label = "Photos",
+    size,
+    required,
+    error,
+  } = props;
   const { max, attachments, problems, setProblems, adding, addFiles, remove } =
     photos;
   const input = useRef<HTMLInputElement>(null);
+  const disabled = sending || adding;
+  const count = attachments.length;
 
-  const handleAddClick = () => {
-    if (attachments.length >= max) setProblems([tooManyPhotos(max)]);
+  const handleFieldClick = () => {
+    if (disabled) return;
+    if (count >= max) setProblems([tooManyPhotos(max)]);
     else input.current?.click();
   };
 
@@ -84,25 +111,37 @@ export function PhotoAttachments(props: PhotoAttachmentsProps) {
   };
 
   return (
-    <>
-      <Box
-        sx={{
-          mt: 0.5,
-          borderRadius: 1,
-          textAlign: "right",
-          bgcolor: dropping ? "action.hover" : "transparent",
+    <Box>
+      <TextField
+        type="button"
+        label={label}
+        size={size}
+        required={required}
+        error={error}
+        disabled={disabled}
+        value={count > 0 ? `${count} ${count === 1 ? "photo" : "photos"}` : "Choose photos"}
+        onClick={handleFieldClick}
+        slotProps={{
+          input: {
+            endAdornment: (
+              <InputAdornment position="end">
+                <AddPhotoAlternateOutlinedIcon />
+              </InputAdornment>
+            ),
+            sx: {
+              cursor: "pointer",
+              ...(dropping && { bgcolor: "action.hover" }),
+            },
+          },
+          htmlInput: {
+            sx: {
+              cursor: "pointer",
+              textAlign: "left",
+              opacity: count > 0 ? 1 : 0.42,
+            },
+          },
         }}
-      >
-        <Button
-          size="small"
-          startIcon={<AddPhotoAlternateOutlinedIcon />}
-          onClick={handleAddClick}
-          disabled={sending || adding}
-          sx={{ minHeight: { xs: 44, sm: 32 } }}
-        >
-          Add photos
-        </Button>
-      </Box>
+      />
       <input
         ref={input}
         type="file"
@@ -113,17 +152,16 @@ export function PhotoAttachments(props: PhotoAttachmentsProps) {
         aria-label="Choose photos to send"
       />
 
-      {attachments.length > 0 && (
+      {count > 0 && (
         <Stack
           component="ul"
           direction="row"
           aria-label="Photos to send"
           sx={{
             flexWrap: "wrap",
-            justifyContent: "flex-end",
             gap: 1,
             m: 0,
-            mt: 0.5,
+            mt: 1,
             p: 0,
             listStyle: "none",
           }}
@@ -175,6 +213,6 @@ export function PhotoAttachments(props: PhotoAttachmentsProps) {
         </Stack>
       )}
       <ErrorList errors={problems} onDismiss={() => setProblems([])} />
-    </>
+    </Box>
   );
 }

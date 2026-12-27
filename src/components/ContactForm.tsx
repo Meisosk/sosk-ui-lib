@@ -177,24 +177,22 @@ export function ContactForm(props: ContactFormProps) {
             fullWidth
           />
         )}
-        <Box>
-          <TextField
-            label="Your message"
-            value={values.message}
-            onChange={handleChange("message")}
-            required
-            fullWidth
-            multiline
-            minRows={4}
+        <TextField
+          label="Your message"
+          value={values.message}
+          onChange={handleChange("message")}
+          required
+          fullWidth
+          multiline
+          minRows={4}
+        />
+        {takesPhotos && (
+          <PhotoAttachments
+            photos={photos}
+            sending={sending}
+            dropping={dropping}
           />
-          {takesPhotos && (
-            <PhotoAttachments
-              photos={photos}
-              sending={sending}
-              dropping={dropping}
-            />
-          )}
-        </Box>
+        )}
 
         {status === "success" && (
           <DismissibleAlert

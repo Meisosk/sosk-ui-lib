@@ -13,6 +13,11 @@ export type {
   PhotosFieldValue,
   PhotosFieldItem,
 } from "./components/Form/PhotosField";
+export {
+  PhotoAttachments,
+  usePhotoAttachments,
+} from "./components/Form/PhotoAttachments";
+export type { PhotoAttachment } from "./components/Form/PhotoAttachments";
 export { TextField } from "./components/Form/TextField";
 export type { TextFieldProps } from "./components/Form/TextField";
 export { Autocomplete } from "./components/Autocomplete";
