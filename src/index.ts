@@ -7,13 +7,22 @@ export { ItemGrid } from "./components/ItemGrid";
 export type { ItemGridProps, AddNewItemFormProps } from "./components/ItemGrid";
 export { ImageField } from "./components/Form/ImageField";
 export type { ImageFieldValue } from "./components/Form/ImageField";
+export { PhotosField } from "./components/Form/PhotosField";
+export type {
+  PhotosFieldProps,
+  PhotosFieldValue,
+  PhotosFieldItem,
+} from "./components/Form/PhotosField";
 export { TextField } from "./components/Form/TextField";
 export type { TextFieldProps } from "./components/Form/TextField";
 export { Autocomplete } from "./components/Autocomplete";
 export type { HeroBannerProps } from "./components/HeroBanner";
 export { HeroBanner } from "./components/HeroBanner";
 export { ContactForm } from "./components/ContactForm";
-export type { ContactFormData } from "./components/ContactForm";
+export type {
+  ContactFormData,
+  ContactFormProps,
+} from "./components/ContactForm";
 export { DismissibleAlert } from "./components/DismissibleAlert";
 export { TitledDialog } from "./components/TitledDialog";
 export type { TitledDialogProps } from "./components/TitledDialog";
@@ -25,6 +34,12 @@ export { FeatureList } from "./components/FeatureList";
 export type { FeatureListProps, FeatureListItem } from "./components/FeatureList";
 export { CategoryTiles } from "./components/CategoryTiles";
 export type { CategoryTilesProps, CategoryTile } from "./components/CategoryTiles";
+export { PhotoGallery } from "./components/PhotoGallery";
+export type { PhotoGalleryProps } from "./components/PhotoGallery";
+export { PhotoViewer } from "./components/PhotoViewer";
+export type { PhotoViewerProps } from "./components/PhotoViewer";
+export { preparePhotos } from "./photos";
+export type { PreparedPhoto, PreparePhotosOptions } from "./photos";
 export { SearchField } from "./components/SearchField";
 export type { SearchFieldProps } from "./components/SearchField";
 export { StatusPanel } from "./components/StatusPanel";
