@@ -117,7 +117,9 @@ export function MediaCard({
 }: MediaCardProps) {
   const [editOpen, setEditOpen] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
+  const [loadedImage, setLoadedImage] = useState<string>();
 
+  const imageReady = loadedImage === image;
   const canEdit = Boolean(onEdit && editForm);
   const canDelete = Boolean(onDelete);
   const compact = density === "compact";
@@ -180,16 +182,27 @@ export function MediaCard({
         ]}
       >
         {image ? (
-          <CardMedia
-            component="img"
-            image={image}
-            alt={imageAlt}
-            sx={{
-              ...mediaSx(imageHeight, imageAspectRatio),
-              objectFit: "cover",
-              bgcolor: "background.default",
-            }}
-          />
+          <Box sx={{ position: "relative" }}>
+            <CardMedia
+              component="img"
+              image={image}
+              alt={imageAlt}
+              onLoad={() => setLoadedImage(image)}
+              onError={() => setLoadedImage(image)}
+              sx={{
+                ...mediaSx(imageHeight, imageAspectRatio),
+                objectFit: "cover",
+                ...(imageReady && { bgcolor: "background.default" }),
+              }}
+            />
+            {!imageReady && (
+              <Skeleton
+                variant="rectangular"
+                animation="wave"
+                sx={{ position: "absolute", inset: 0, height: "auto" }}
+              />
+            )}
+          </Box>
         ) : (
           <Box
             sx={{

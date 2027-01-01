@@ -41,6 +41,8 @@ export interface ContactFormProps {
   photosErrorMessage?: string;
 }
 
+const SUCCESS_MESSAGE_MS = 10_000;
+
 const emptyForm: ContactFormData = {
   name: "",
   email: "",
@@ -197,6 +199,7 @@ export function ContactForm(props: ContactFormProps) {
         {status === "success" && (
           <DismissibleAlert
             severity="success"
+            autoHideMs={SUCCESS_MESSAGE_MS}
             onClose={() => setStatus("idle")}
           >
             {successMessage}
