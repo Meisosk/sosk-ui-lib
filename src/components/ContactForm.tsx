@@ -67,7 +67,7 @@ export function ContactForm(props: ContactFormProps) {
     "idle" | "submitting" | "success" | "error"
   >("idle");
   const [dropping, setDropping] = useState(false);
-  const photos = usePhotoAttachments(maxPhotos, maxPhotoSizeMB);
+  const photos = usePhotoAttachments(maxPhotos, { maxSizeMB: maxPhotoSizeMB });
   const takesPhotos = maxPhotos > 0;
   const sending = status === "submitting";
   const busy = sending || photos.adding;
