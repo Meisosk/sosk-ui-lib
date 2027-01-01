@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Alert, AlertProps, Box, Fade, IconButton } from "@mui/material";
 import CloseIcon from "@mui/icons-material/Close";
 
@@ -6,16 +6,20 @@ export interface DismissibleAlertProps {
   severity: AlertProps["severity"];
   children: React.ReactNode;
   onClose: () => void;
+  autoHideMs?: number;
 }
 
 const FADE_DURATION = 400; // ms
 
-export function DismissibleAlert({
-  severity,
-  children,
-  onClose,
-}: DismissibleAlertProps) {
+export function DismissibleAlert(props: DismissibleAlertProps) {
+  const { severity, children, onClose, autoHideMs } = props;
   const [visible, setVisible] = useState(true);
+
+  useEffect(() => {
+    if (!autoHideMs) return;
+    const timer = setTimeout(() => setVisible(false), autoHideMs);
+    return () => clearTimeout(timer);
+  }, [autoHideMs]);
 
   return (
     <Fade in={visible} timeout={FADE_DURATION} onExited={onClose}>

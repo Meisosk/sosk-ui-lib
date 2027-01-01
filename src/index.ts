@@ -43,6 +43,8 @@ export { PhotoGallery } from "./components/PhotoGallery";
 export type { PhotoGalleryProps } from "./components/PhotoGallery";
 export { PhotoViewer } from "./components/PhotoViewer";
 export type { PhotoViewerProps } from "./components/PhotoViewer";
+export { ReviewList } from "./components/ReviewList";
+export type { ReviewListProps, ReviewListItem } from "./components/ReviewList";
 export { preparePhotos } from "./photos";
 export type { PreparedPhoto, PreparePhotosOptions } from "./photos";
 export { SearchField } from "./components/SearchField";
