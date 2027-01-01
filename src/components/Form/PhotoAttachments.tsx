@@ -20,12 +20,19 @@ type PhotoAttachmentsState = [
   (update: (prev: PhotoAttachment[]) => PhotoAttachment[]) => void,
 ];
 
+interface PhotoAttachmentsOptions {
+  maxSizeMB?: number;
+  keepOriginal?: boolean;
+  state?: PhotoAttachmentsState;
+}
+
 // Pass `state` to keep the photos somewhere else, such as one list per item.
+// With `keepOriginal`, photos aren't shrunk.
 export function usePhotoAttachments(
   max: number,
-  maxSizeMB?: number,
-  state?: PhotoAttachmentsState
+  options: PhotoAttachmentsOptions = {}
 ) {
+  const { maxSizeMB, keepOriginal, state } = options;
   const ownState = useState<PhotoAttachment[]>([]);
   const [attachments, setAttachments] = state ?? ownState;
   const [problems, setProblems] = useState<string[]>([]);
@@ -38,6 +45,7 @@ export function usePhotoAttachments(
       max,
       alreadyAdded: attachments.length,
       maxSizeMB,
+      keepOriginal,
     });
     setAdding(false);
     setProblems(found);

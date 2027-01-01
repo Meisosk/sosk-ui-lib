@@ -13,6 +13,7 @@ export interface PreparePhotosOptions {
   max?: number;
   alreadyAdded?: number;
   maxSizeMB?: number;
+  keepOriginal?: boolean;
 }
 
 export const tooManyPhotos = (max: number) =>
@@ -43,6 +44,11 @@ async function shrinkPhoto(file: Blob) {
   );
 }
 
+async function checkPhoto(file: File) {
+  (await createImageBitmap(file)).close();
+  return file;
+}
+
 function problemWith(file: File, maxSizeMB: number) {
   if (!PHOTO_TYPES.split(",").includes(file.type))
     return `${file.name} can't be added. Please use a JPG, PNG or WebP photo.`;
@@ -56,7 +62,13 @@ export async function preparePhotos(
   files: File[],
   options: PreparePhotosOptions
 ) {
-  const { max = Infinity, alreadyAdded = 0, maxSizeMB = DEFAULT_MAX_PHOTO_MB } = options;
+  const {
+    max = Infinity,
+    alreadyAdded = 0,
+    maxSizeMB = DEFAULT_MAX_PHOTO_MB,
+    keepOriginal = false,
+  } = options;
+  const prepare = keepOriginal ? checkPhoto : shrinkPhoto;
   const photos: PreparedPhoto[] = [];
   const problems: string[] = [];
   for (const file of files) {
@@ -70,7 +82,7 @@ export async function preparePhotos(
       break;
     }
     try {
-      photos.push({ name: file.name, file: await shrinkPhoto(file) });
+      photos.push({ name: file.name, file: await prepare(file) });
     } catch {
       problems.push(`${file.name} couldn't be read. Please try another photo.`);
     }
